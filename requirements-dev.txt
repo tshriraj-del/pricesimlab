@@ -1,0 +1,5 @@
+# Dev/test/data-generation dependencies (NOT shipped to the serverless runtime).
+-r requirements.txt
+pytest==8.3.3
+httpx==0.27.2
+pandas==2.2.3

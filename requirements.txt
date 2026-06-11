@@ -1,0 +1,6 @@
+# Runtime dependencies for the Vercel Python serverless function (api/index.py).
+# Deliberately lean (numpy only for math, no pandas/scipy) so the bundle stays
+# well under Vercel's 250 MB unzipped limit and cold starts stay fast.
+fastapi==0.115.0
+numpy==2.0.2
+anthropic==0.39.0

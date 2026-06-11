@@ -1,0 +1,55 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background-color: #0b0e11;
+  color: #e6e8eb;
+}
+
+/* Thin custom scrollbars to match the dark theme. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: #2a3038;
+  border-radius: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* Range slider accent */
+input[type="range"] {
+  accent-color: #e82127;
+}
+
+@layer components {
+  .panel {
+    @apply rounded-xl border border-tesla-border bg-tesla-panel p-5;
+  }
+  .label {
+    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-tesla-muted;
+  }
+  .field {
+    @apply w-full rounded-md border border-tesla-border bg-tesla-panel2 px-3 py-2 text-sm text-tesla-text outline-none focus:border-tesla-red;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply btn bg-tesla-red text-white hover:bg-red-600;
+  }
+  .btn-ghost {
+    @apply btn border border-tesla-border bg-tesla-panel2 text-tesla-text hover:border-tesla-red;
+  }
+  .chip {
+    @apply rounded-full border border-tesla-border px-2.5 py-0.5 text-xs text-tesla-muted;
+  }
+}

@@ -9,7 +9,15 @@ All numeric work is delegated to `_engine` (pure, numpy-only). `_llm` handles th
 optional Claude call server-side so the API key never reaches the browser.
 """
 
+import os
+import sys
 from typing import List, Optional
+
+# Ensure this file's own directory (api/) is on sys.path so the sibling helper
+# modules (_engine, _llm, _baseline) import correctly. Locally we run uvicorn
+# with `--app-dir api`, but Vercel's runtime imports this file without that, so
+# without this line `import _engine` raises ModuleNotFoundError -> HTTP 500.
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware

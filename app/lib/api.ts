@@ -12,6 +12,14 @@ import type {
   BaselineResponse,
   SummaryResponse,
   MetaResponse,
+  PlatformCityPreset,
+  CrossPlatformResponse,
+  GeoSnapshotResponse,
+  GeoTimeSeriesResponse,
+  EquilibriumResponse,
+  RegulationImpactResponse,
+  SubscriptionAnalysis,
+  CompetitiveMeta,
 } from "./types";
 
 const BASE = process.env.NEXT_PUBLIC_API_BASE ?? "";
@@ -46,4 +54,20 @@ export const api = {
     post<MonteCarloResponse>("/api/montecarlo", { scenario, runs }),
   summary: (scenarios: Scenario[]) =>
     post<SummaryResponse>("/api/summary", { scenarios }),
+  platformCityPreset: (platformId: string, cityId: string) =>
+    get<PlatformCityPreset>(`/api/platforms/${platformId}/cities/${cityId}`),
+  crossPlatform: (cityId: string) =>
+    get<CrossPlatformResponse>(`/api/compare/${cityId}`),
+  geoSnapshot: (cityId: string, platformId: string, hour: number, demand = 5000, fleet = 3000) =>
+    get<GeoSnapshotResponse>(`/api/geo/${cityId}/${platformId}?hour=${hour}&total_demand=${demand}&total_fleet=${fleet}`),
+  geoTimeSeries: (cityId: string, platformId: string, startHour = 6, nHours = 18) =>
+    get<GeoTimeSeriesResponse>(`/api/geo/${cityId}/${platformId}/timeseries?start_hour=${startHour}&n_hours=${nHours}`),
+  equilibrium: (cityId: string, regulation = "free_market") =>
+    get<EquilibriumResponse>(`/api/competitive/equilibrium/${cityId}?regulation=${regulation}`),
+  regulationImpact: (cityId: string) =>
+    get<RegulationImpactResponse>(`/api/competitive/regulation-impact/${cityId}`),
+  subscriptionAnalysis: (cityId: string, platformId: string) =>
+    get<SubscriptionAnalysis>(`/api/competitive/subscription/${cityId}/${platformId}`),
+  competitiveMeta: () =>
+    get<CompetitiveMeta>("/api/competitive/meta"),
 };

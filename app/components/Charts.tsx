@@ -16,19 +16,18 @@ import {
 import type { SimResult, SensitivityResponse, BaselineResponse } from "../lib/types";
 import { fmtUSD, fmtPct } from "../lib/format";
 
-const AXIS = { fill: "#8A929E", fontSize: 12 };
-const GRID = "#2A3038";
+const AXIS = { fill: "#7D8694", fontSize: 11 };
+const GRID = "#232830";
 const tooltipStyle = {
-  background: "#1C2128",
-  border: "1px solid #2A3038",
-  borderRadius: 8,
-  color: "#E6E8EB",
+  background: "#1C2028",
+  border: "1px solid #232830",
+  borderRadius: 10,
+  color: "#E8EAED",
+  boxShadow: "0 4px 16px rgba(0,0,0,0.4)",
 };
 
-// Diverging Red→Yellow→Green color for the heatmap, normalized to [0,1].
 function heatColor(t: number): string {
   const clamp = Math.max(0, Math.min(1, t));
-  // 0 -> red(232,33,39), 0.5 -> amber(217,119,6), 1 -> green(22,163,74)
   const stops =
     clamp < 0.5
       ? mix([232, 33, 39], [217, 119, 6], clamp / 0.5)
@@ -51,8 +50,8 @@ export function RevenueBarChart({
   const data = results.map((r) => ({
     name: r.name,
     "Gross Revenue": Math.round(r.gross_revenue),
-    "Owner Payout": Math.round(r.owner_earnings),
-    "Tesla Margin": Math.round(r.platform_margin),
+    "Supply Payout": Math.round(r.owner_earnings),
+    "Platform Margin": Math.round(r.platform_margin),
   }));
   return (
     <ResponsiveContainer width="100%" height={340}>
@@ -61,18 +60,18 @@ export function RevenueBarChart({
         <XAxis dataKey="name" tick={AXIS} stroke={GRID} />
         <YAxis tick={AXIS} stroke={GRID} tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`} />
         <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => fmtUSD(v)} />
-        <Legend wrapperStyle={{ fontSize: 12, color: "#8A929E" }} />
+        <Legend wrapperStyle={{ fontSize: 11, color: "#7D8694" }} />
         {showBaseline && baseline && (
           <ReferenceLine
             y={Math.round(baseline.aggregates.avg_revenue)}
-            stroke="#8A929E"
+            stroke="#7D8694"
             strokeDasharray="6 4"
-            label={{ value: "Baseline rev.", fill: "#8A929E", fontSize: 11, position: "insideTopRight" }}
+            label={{ value: "Baseline rev.", fill: "#7D8694", fontSize: 10, position: "insideTopRight" }}
           />
         )}
-        <Bar dataKey="Gross Revenue" fill="#E82127" radius={[3, 3, 0, 0]} />
-        <Bar dataKey="Owner Payout" fill="#0EA5E9" radius={[3, 3, 0, 0]} />
-        <Bar dataKey="Tesla Margin" fill="#16A34A" radius={[3, 3, 0, 0]} />
+        <Bar dataKey="Gross Revenue" fill="#E82127" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="Supply Payout" fill="#38BDF8" radius={[4, 4, 0, 0]} />
+        <Bar dataKey="Platform Margin" fill="#22C55E" radius={[4, 4, 0, 0]} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -101,7 +100,7 @@ export function SensitivityChart({
           tick={AXIS}
           stroke={GRID}
           tickFormatter={(v) => `${v.toFixed(1)}×`}
-          label={{ value: "Surge multiplier", fill: "#8A929E", fontSize: 12, dy: 16 }}
+          label={{ value: "Surge multiplier", fill: "#7D8694", fontSize: 11, dy: 16 }}
         />
         <YAxis
           tick={AXIS}
@@ -119,9 +118,9 @@ export function SensitivityChart({
         {showBaseline && baseline && (
           <ReferenceLine
             y={baseline.aggregates.avg_conversion}
-            stroke="#8A929E"
+            stroke="#7D8694"
             strokeDasharray="6 4"
-            label={{ value: "Baseline conv.", fill: "#8A929E", fontSize: 11, position: "insideBottomRight" }}
+            label={{ value: "Baseline conv.", fill: "#7D8694", fontSize: 10, position: "insideBottomRight" }}
           />
         )}
         <Line
@@ -147,9 +146,7 @@ export function MarginHeatmap({ sensitivity }: { sensitivity: SensitivityRespons
   return (
     <div className="space-y-2">
       <div className="flex">
-        <div className="flex flex-col justify-between pr-2 text-[10px] text-tesla-muted">
-          {/* y-axis labels (demand) shown top→bottom reversed so high demand on top */}
-        </div>
+        <div className="flex flex-col justify-between pr-2 text-[10px] text-tesla-muted" />
         <div className="flex-1">
           <div
             className="grid gap-px"
@@ -157,7 +154,6 @@ export function MarginHeatmap({ sensitivity }: { sensitivity: SensitivityRespons
               gridTemplateColumns: `repeat(${fleet_axis.length}, minmax(0, 1fr))`,
             }}
           >
-            {/* render rows top = highest demand */}
             {[...margin_matrix].reverse().map((row, ri) =>
               row.map((val, ci) => {
                 const t = (val - min) / range;
@@ -165,25 +161,25 @@ export function MarginHeatmap({ sensitivity }: { sensitivity: SensitivityRespons
                   <div
                     key={`${ri}-${ci}`}
                     title={`demand ${[...demand_axis].reverse()[ri].toFixed(2)}, fleet ${fleet_axis[ci].toFixed(0)}% → ${fmtUSD(val)}`}
-                    className="aspect-square rounded-[2px]"
+                    className="aspect-square rounded-[3px] transition-opacity duration-100 hover:opacity-80"
                     style={{ background: heatColor(t) }}
                   />
                 );
               })
             )}
           </div>
-          <div className="mt-1 flex justify-between text-[10px] text-tesla-muted">
+          <div className="mt-1.5 flex justify-between text-[10px] text-tesla-muted">
             <span>fleet {fleet_axis[0].toFixed(0)}%</span>
-            <span>supply availability →</span>
+            <span>supply availability</span>
             <span>{fleet_axis[fleet_axis.length - 1].toFixed(0)}%</span>
           </div>
         </div>
       </div>
       <div className="flex items-center gap-3 text-[11px] text-tesla-muted">
-        <span>↑ demand index ({demand_axis[demand_axis.length - 1].toFixed(1)} top, {demand_axis[0].toFixed(1)} bottom)</span>
-        <span className="ml-auto flex items-center gap-1">
+        <span>demand index ({demand_axis[demand_axis.length - 1].toFixed(1)} top, {demand_axis[0].toFixed(1)} bottom)</span>
+        <span className="ml-auto flex items-center gap-1.5">
           low margin
-          <span className="inline-block h-3 w-16 rounded" style={{ background: "linear-gradient(90deg,#E82127,#D97706,#16A34A)" }} />
+          <span className="inline-block h-3 w-16 rounded-sm" style={{ background: "linear-gradient(90deg,#E82127,#D97706,#22C55E)" }} />
           high
         </span>
       </div>

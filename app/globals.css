@@ -8,48 +8,132 @@
 
 html,
 body {
-  background-color: #0b0e11;
-  color: #e6e8eb;
+  background-color: #08090C;
+  color: #E8EAED;
 }
 
-/* Thin custom scrollbars to match the dark theme. */
+/* ── Scrollbars ── */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 6px;
+  height: 6px;
 }
 ::-webkit-scrollbar-thumb {
-  background: #2a3038;
-  border-radius: 6px;
+  background: #2E343D;
+  border-radius: 99px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #3A4150;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
 }
 
-/* Range slider accent */
+/* ── Range slider ── */
 input[type="range"] {
-  accent-color: #e82127;
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #232830 0%, #2E343D 100%);
+  outline: none;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #E82127;
+  border: 2px solid #08090C;
+  box-shadow: 0 0 6px rgba(232, 33, 39, 0.4);
+  cursor: pointer;
+  transition: box-shadow 0.15s, transform 0.15s;
+}
+input[type="range"]::-webkit-slider-thumb:hover {
+  box-shadow: 0 0 12px rgba(232, 33, 39, 0.6);
+  transform: scale(1.15);
+}
+input[type="range"]:focus::-webkit-slider-thumb {
+  box-shadow: 0 0 0 3px rgba(232, 33, 39, 0.2);
+}
+
+/* ── Selection ── */
+::selection {
+  background: rgba(232, 33, 39, 0.3);
+  color: #fff;
 }
 
 @layer components {
+  /* ── Panel / card ── */
   .panel {
-    @apply rounded-xl border border-tesla-border bg-tesla-panel p-5;
+    @apply rounded-2xl border border-tesla-border bg-tesla-panel p-5;
+    background: linear-gradient(145deg, rgba(15,17,22,0.95) 0%, rgba(12,13,17,0.98) 100%);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 0 1px rgba(255,255,255,0.04) inset;
   }
+
+  /* ── Labels ── */
   .label {
-    @apply mb-1 block text-xs font-medium uppercase tracking-wide text-tesla-muted;
+    @apply mb-1 block text-[10px] font-semibold uppercase tracking-widest text-tesla-muted;
+    letter-spacing: 0.08em;
   }
+
+  /* ── Input fields ── */
   .field {
-    @apply w-full rounded-md border border-tesla-border bg-tesla-panel2 px-3 py-2 text-sm text-tesla-text outline-none focus:border-tesla-red;
+    @apply w-full rounded-lg border border-tesla-border bg-tesla-panel2 px-3 py-2 text-sm text-tesla-text outline-none transition-all duration-150;
   }
+  .field:focus {
+    border-color: #E82127;
+    box-shadow: 0 0 0 2px rgba(232, 33, 39, 0.15);
+  }
+  .field:hover:not(:focus) {
+    border-color: #2E343D;
+  }
+
+  /* ── Buttons ── */
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded-md px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-all duration-150 disabled:cursor-not-allowed disabled:opacity-40;
   }
   .btn-primary {
-    @apply btn bg-tesla-red text-white hover:bg-red-600;
+    @apply btn text-white;
+    background: linear-gradient(135deg, #E82127 0%, #C41B20 100%);
+    box-shadow: 0 2px 8px rgba(232, 33, 39, 0.25);
+  }
+  .btn-primary:hover:not(:disabled) {
+    background: linear-gradient(135deg, #F03030 0%, #D92026 100%);
+    box-shadow: 0 4px 16px rgba(232, 33, 39, 0.35);
+    transform: translateY(-1px);
+  }
+  .btn-primary:active:not(:disabled) {
+    transform: translateY(0);
   }
   .btn-ghost {
-    @apply btn border border-tesla-border bg-tesla-panel2 text-tesla-text hover:border-tesla-red;
+    @apply btn border border-tesla-border bg-tesla-panel2 text-tesla-text;
   }
+  .btn-ghost:hover:not(:disabled) {
+    border-color: rgba(232, 33, 39, 0.5);
+    background: rgba(232, 33, 39, 0.06);
+    box-shadow: 0 0 12px rgba(232, 33, 39, 0.08);
+  }
+
+  /* ── Chips / badges ── */
   .chip {
-    @apply rounded-full border border-tesla-border px-2.5 py-0.5 text-xs text-tesla-muted;
+    @apply inline-flex items-center rounded-md border border-tesla-border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-tesla-muted;
+    background: rgba(35, 40, 48, 0.5);
+  }
+
+  /* ── Stat cards ── */
+  .stat-card {
+    @apply rounded-xl border border-tesla-border px-4 py-3;
+    background: linear-gradient(145deg, rgba(22,25,32,0.8) 0%, rgba(15,17,22,0.9) 100%);
+  }
+  .stat-card:hover {
+    border-color: #2E343D;
+  }
+
+  /* ── Table rows ── */
+  .table-row-zebra:nth-child(even) {
+    background: rgba(15, 17, 22, 0.5);
+  }
+  .table-row-zebra:nth-child(odd) {
+    background: rgba(22, 25, 32, 0.3);
   }
 }

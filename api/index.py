@@ -25,6 +25,9 @@ from pydantic import BaseModel, Field
 
 import _engine as engine
 import _llm as llm
+import _platforms as platforms
+import _geo as geo
+import _competitive as competitive
 
 try:
     from _baseline import ROWS as BASELINE_ROWS
@@ -62,6 +65,8 @@ class ScenarioModel(BaseModel):
     energy_cost_per_mile: float = 0.05
     owner_share: float = 0.70
     fixed_cost_per_trip: float = 0.90
+    platform: str = ""
+    city: str = ""
 
     def to_engine(self) -> engine.Scenario:
         return engine.Scenario.from_dict(self.model_dump())
@@ -110,6 +115,8 @@ def meta():
         "zones": engine.VALID_ZONES,
         "defaults": engine.Scenario(name="Default").to_dict(),
         "healthy_owner_share": engine.HEALTHY_OWNER_SHARE,
+        "platforms": {k: v.to_dict() for k, v in platforms.PLATFORMS.items()},
+        "cities": {k: v.to_dict() for k, v in platforms.CITIES.items()},
     }
 
 
@@ -179,3 +186,117 @@ def summary(req: SummaryRequest):
     scns = [s.to_engine() for s in req.scenarios]
     results = engine.simulate_many(scns)
     return llm.generate_summary(results)
+
+
+@app.get("/api/platforms/{platform_id}/cities/{city_id}")
+def platform_city_preset(platform_id: str, city_id: str):
+    """Get merged scenario defaults for a platform in a specific city."""
+    overrides = platforms.apply_city_to_platform(platform_id, city_id)
+    if not overrides:
+        return {"error": "Unknown platform or city"}
+    plat = platforms.PLATFORMS[platform_id]
+    city = platforms.CITIES[city_id]
+    return {
+        "platform": plat.to_dict(),
+        "city": city.to_dict(),
+        "scenario_defaults": overrides,
+    }
+
+
+@app.get("/api/compare/{city_id}")
+def cross_platform(city_id: str):
+    """Compare all platforms in a single city."""
+    if city_id not in platforms.CITIES:
+        return {"error": "Unknown city"}
+    comparisons = platforms.cross_platform_comparison(city_id)
+    results = []
+    for c in comparisons:
+        defaults = c["scenario_defaults"]
+        scn = engine.Scenario(
+            name=f"{c['platform']['name']} — {c['city']['name']}",
+            **{k: v for k, v in defaults.items()},
+            fleet_availability=70.0,
+            time_slot="Morning Peak",
+            zone_type="Downtown",
+        )
+        sim = engine.simulate_scenario(scn)
+        results.append({
+            **c,
+            "simulation": sim,
+        })
+    return {"city": platforms.CITIES[city_id].to_dict(), "platforms": results}
+
+
+# ---------------------------------------------------------------------------
+# Geospatial H3 endpoints
+# ---------------------------------------------------------------------------
+
+# ---------------------------------------------------------------------------
+# Competitive dynamics endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/api/competitive/equilibrium/{city_id}")
+def equilibrium(city_id: str, regulation: str = "free_market"):
+    """Nash equilibrium pricing for all platforms in a city."""
+    return competitive.find_equilibrium(city_id, regulation)
+
+
+@app.get("/api/competitive/regulation-impact/{city_id}")
+def regulation_impact(city_id: str):
+    """Compare all regulatory scenarios for a city."""
+    return competitive.regulatory_impact(city_id)
+
+
+@app.get("/api/competitive/subscription/{city_id}/{platform_id}")
+def subscription_analysis(city_id: str, platform_id: str):
+    """Break-even and LTV analysis for a subscription tier."""
+    return competitive.subscription_analysis(city_id, platform_id)
+
+
+@app.get("/api/competitive/meta")
+def competitive_meta():
+    """Static metadata for the competitive dynamics UI."""
+    return {
+        "regulations": {k: v.to_dict() for k, v in competitive.REGULATIONS.items()},
+        "subscriptions": {k: v.to_dict() for k, v in competitive.SUBSCRIPTIONS.items()},
+    }
+
+
+# ---------------------------------------------------------------------------
+# Geospatial H3 endpoints
+# ---------------------------------------------------------------------------
+
+@app.get("/api/geo/{city_id}/{platform_id}")
+def geo_snapshot(
+    city_id: str,
+    platform_id: str,
+    hour: int = 9,
+    total_demand: float = 5000,
+    total_fleet: float = 3000,
+    seed: int = 42,
+):
+    """Per-hex H3 simulation snapshot as GeoJSON."""
+    return geo.simulate_city_snapshot(
+        city_id, platform_id,
+        hour=hour, total_demand=total_demand,
+        total_fleet=total_fleet, seed=seed,
+    )
+
+
+@app.get("/api/geo/{city_id}/{platform_id}/timeseries")
+def geo_timeseries(
+    city_id: str,
+    platform_id: str,
+    start_hour: int = 6,
+    n_hours: int = 18,
+    total_demand: float = 5000,
+    total_fleet: float = 3000,
+    seed: int = 42,
+):
+    """Multi-hour time-series simulation with fleet repositioning."""
+    return geo.simulate_time_series(
+        city_id, platform_id,
+        start_hour=start_hour, n_hours=min(n_hours, 24),
+        total_demand=total_demand, total_fleet=total_fleet,
+        seed=seed,
+    )

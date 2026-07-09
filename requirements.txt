@@ -4,3 +4,4 @@
 fastapi==0.115.0
 numpy==2.0.2
 anthropic==0.39.0
+h3==4.4.2

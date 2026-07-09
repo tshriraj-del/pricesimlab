@@ -15,8 +15,9 @@ import { api } from "../lib/api";
 import type { Scenario, MonteCarloResponse } from "../lib/types";
 import { fmtUSD } from "../lib/format";
 
-const GRID = "#2A3038";
-const AXIS = { fill: "#8A929E", fontSize: 12 };
+const GRID = "#232830";
+const AXIS = { fill: "#7D8694", fontSize: 11 };
+const tooltipStyle = { background: "#1C2028", border: "1px solid #232830", borderRadius: 10, color: "#E8EAED", boxShadow: "0 4px 16px rgba(0,0,0,0.4)" };
 
 export default function MonteCarloPanel({ scenario }: { scenario: Scenario }) {
   const [runs, setRuns] = useState(10000);
@@ -63,7 +64,14 @@ export default function MonteCarloPanel({ scenario }: { scenario: Scenario }) {
           </select>
         </label>
         <button className="btn-primary" onClick={run} disabled={loading}>
-          {loading ? "Simulating…" : "🎲 Run Monte Carlo"}
+          {loading ? (
+            <>
+              <span className="inline-block h-3.5 w-3.5 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              Simulating…
+            </>
+          ) : (
+            "Run Monte Carlo"
+          )}
         </button>
         <span className="text-xs text-tesla-muted">
           Scenario: <span className="text-tesla-text">{scenario.name}</span>
@@ -93,17 +101,17 @@ export default function MonteCarloPanel({ scenario }: { scenario: Scenario }) {
                 tick={AXIS}
                 stroke={GRID}
                 tickFormatter={(v) => `$${(v / 1000).toFixed(0)}k`}
-                label={{ value: "Platform margin outcome", fill: "#8A929E", fontSize: 12, dy: 14 }}
+                label={{ value: "Platform margin outcome", fill: "#7D8694", fontSize: 11, dy: 14 }}
               />
               <YAxis tick={AXIS} stroke={GRID} />
               <Tooltip
-                contentStyle={{ background: "#1C2128", border: "1px solid #2A3038", borderRadius: 8, color: "#E6E8EB" }}
+                contentStyle={tooltipStyle}
                 formatter={(v: number) => [`${v} runs`, "frequency"]}
                 labelFormatter={(v: number) => `≈ ${fmtUSD(v)}`}
               />
               <ReferenceLine x={0} stroke="#E82127" strokeDasharray="4 4" />
-              <ReferenceLine x={data.platform_margin.p50} stroke="#16A34A" strokeWidth={2} label={{ value: "P50", fill: "#16A34A", fontSize: 11, position: "top" }} />
-              <Bar dataKey="count" fill="#0EA5E9" radius={[2, 2, 0, 0]} />
+              <ReferenceLine x={data.platform_margin.p50} stroke="#22C55E" strokeWidth={2} label={{ value: "P50", fill: "#22C55E", fontSize: 10, position: "top" }} />
+              <Bar dataKey="count" fill="#38BDF8" radius={[3, 3, 0, 0]} />
             </BarChart>
           </ResponsiveContainer>
           <p className="text-xs text-tesla-muted">
@@ -129,10 +137,10 @@ function Stat({
   danger?: boolean;
 }) {
   return (
-    <div className="rounded-lg border border-tesla-border bg-tesla-panel2 px-3 py-2.5">
-      <div className="text-[11px] uppercase tracking-wide text-tesla-muted">{label}</div>
+    <div className="stat-card">
+      <div className="text-[10px] uppercase tracking-widest text-tesla-muted">{label}</div>
       <div
-        className={`mt-0.5 text-lg font-semibold tabular-nums ${
+        className={`mt-1 font-mono text-lg font-semibold tabular-nums ${
           danger ? "text-tesla-red" : highlight ? "text-emerald-400" : "text-tesla-text"
         }`}
       >

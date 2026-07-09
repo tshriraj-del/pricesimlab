@@ -23,7 +23,7 @@ export default function AISummary({ scenarios }: { scenarios: Scenario[] }) {
 
   return (
     <div className="space-y-4">
-      <p className="text-sm text-tesla-muted">
+      <p className="text-sm leading-relaxed text-tesla-muted">
         Claude reads the full numeric output and returns a plain-English readout:
         best scenario, fleet-owner health flags, deploy/iterate/discard calls, and
         supply–demand imbalances. The API key stays server-side.
@@ -36,17 +36,17 @@ export default function AISummary({ scenarios }: { scenarios: Scenario[] }) {
             Analyzing…
           </>
         ) : (
-          "✨ Generate AI Summary"
+          "Generate AI Summary"
         )}
       </button>
 
       {err && <p className="text-sm text-tesla-red">{err}</p>}
 
       {data && (
-        <div className="rounded-xl border border-tesla-border bg-tesla-panel2 p-5">
-          <div className="mb-2 flex items-center gap-2">
+        <div className="stat-card !p-5">
+          <div className="mb-3 flex items-center gap-2">
             <span className="chip">
-              {data.source === "claude" ? "🤖 Claude" : "📐 Local fallback"}
+              {data.source === "claude" ? "Claude" : "Local fallback"}
             </span>
           </div>
           <p className="whitespace-pre-wrap text-sm leading-relaxed text-tesla-text">

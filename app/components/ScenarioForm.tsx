@@ -1,12 +1,15 @@
 "use client";
 
-import type { Scenario } from "../lib/types";
+import type { Scenario, PlatformProfile, CityProfile } from "../lib/types";
+import { SUPPLY_MODEL_LABELS } from "../lib/format";
 
 interface Props {
   scenario: Scenario;
   index: number;
   zones: string[];
   slots: string[];
+  platforms: Record<string, PlatformProfile>;
+  cities: Record<string, CityProfile>;
   onChange: (next: Scenario) => void;
 }
 
@@ -31,7 +34,7 @@ function Slider({
     <div>
       <div className="flex items-center justify-between">
         <label className="label mb-0">{label}</label>
-        <span className="text-xs font-semibold text-tesla-text">{display}</span>
+        <span className="font-mono text-xs font-semibold text-tesla-text">{display}</span>
       </div>
       <input
         type="range"
@@ -46,11 +49,45 @@ function Slider({
   );
 }
 
+function applyPreset(
+  scenario: Scenario,
+  platformId: string,
+  cityId: string,
+  platforms: Record<string, PlatformProfile>,
+  cities: Record<string, CityProfile>,
+): Scenario {
+  const plat = platforms[platformId];
+  const city = cities[cityId];
+  if (!plat || !city) return { ...scenario, platform: platformId, city: cityId };
+
+  const effectiveSurgeMax = city.surge_cap > 0
+    ? Math.min(plat.surge_max, city.surge_cap)
+    : plat.surge_max;
+
+  return {
+    ...scenario,
+    name: `${plat.name} — ${city.name}`,
+    platform: platformId,
+    city: cityId,
+    base_price_per_mile: Math.round(plat.base_price_per_mile * city.base_price_multiplier * 100) / 100,
+    avg_trip_miles: city.avg_trip_miles,
+    energy_cost_per_mile: city.energy_cost_per_mile,
+    fixed_cost_per_trip: city.fixed_cost_per_trip,
+    owner_share: plat.owner_share,
+    surge_min: plat.surge_min,
+    surge_max: effectiveSurgeMax,
+    elasticity: plat.elasticity,
+    demand_index: city.demand_multiplier,
+  };
+}
+
 export default function ScenarioForm({
   scenario,
   index,
   zones,
   slots,
+  platforms,
+  cities,
   onChange,
 }: Props) {
   const set = <K extends keyof Scenario>(key: K, val: Scenario[K]) =>
@@ -60,14 +97,70 @@ export default function ScenarioForm({
     index % 3
   ];
 
+  const currentPlatform = platforms[scenario.platform];
+  const currentCity = cities[scenario.city];
+
   return (
-    <div className={`panel border-l-4 ${accent} space-y-4`}>
+    <div className={`panel border-l-4 ${accent} space-y-4 transition-shadow duration-200 hover:shadow-card-hover`}>
       <input
         className="field text-sm font-semibold"
         value={scenario.name}
         onChange={(e) => set("name", e.target.value)}
         aria-label="Scenario name"
       />
+
+      {/* Platform & City selectors */}
+      <div className="grid grid-cols-2 gap-3">
+        <div>
+          <label className="label">Platform</label>
+          <select
+            className="field"
+            value={scenario.platform}
+            onChange={(e) => {
+              const next = applyPreset(scenario, e.target.value, scenario.city, platforms, cities);
+              onChange(next);
+            }}
+          >
+            <option value="">Custom</option>
+            {Object.values(platforms).map((p) => (
+              <option key={p.id} value={p.id}>{p.name}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">City</label>
+          <select
+            className="field"
+            value={scenario.city}
+            onChange={(e) => {
+              const next = applyPreset(scenario, scenario.platform, e.target.value, platforms, cities);
+              onChange(next);
+            }}
+          >
+            <option value="">Custom</option>
+            {Object.values(cities).map((c) => (
+              <option key={c.id} value={c.id}>{c.name}, {c.state}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Platform info chip */}
+      {currentPlatform && (
+        <div className="flex flex-wrap gap-1.5">
+          <span className="chip">
+            {currentPlatform.has_driver ? "Human drivers" : "Autonomous"}
+          </span>
+          <span className="chip">
+            {SUPPLY_MODEL_LABELS[currentPlatform.supply_model] ?? currentPlatform.supply_model}
+          </span>
+          {currentCity?.surge_cap > 0 && (
+            <span className="chip border-tesla-amber text-tesla-amber">
+              Surge cap {currentCity.surge_cap}×
+            </span>
+          )}
+        </div>
+      )}
 
       <div className="grid grid-cols-2 gap-3">
         <div>
@@ -76,7 +169,7 @@ export default function ScenarioForm({
             type="number"
             step={0.05}
             min={0.1}
-            className="field"
+            className="field font-mono"
             value={scenario.base_price_per_mile}
             onChange={(e) =>
               set("base_price_per_mile", parseFloat(e.target.value) || 0)
@@ -89,7 +182,7 @@ export default function ScenarioForm({
             type="number"
             step={0.5}
             min={0.5}
-            className="field"
+            className="field font-mono"
             value={scenario.avg_trip_miles}
             onChange={(e) =>
               set("avg_trip_miles", parseFloat(e.target.value) || 0)
@@ -172,9 +265,9 @@ export default function ScenarioForm({
           onChange={(v) => set("fleet_availability", v)}
         />
         <Slider
-          label="Owner share"
+          label={scenario.platform === "waymo" ? "Maint. reserve" : "Supply share"}
           value={scenario.owner_share}
-          min={0.4}
+          min={0}
           max={0.9}
           step={0.01}
           display={`${(scenario.owner_share * 100).toFixed(0)}%`}

@@ -42,7 +42,7 @@ export default function ComparisonTable({
       <div className="overflow-x-auto rounded-xl border border-tesla-border">
         <table className="w-full text-sm">
           <thead>
-            <tr className="bg-tesla-panel2 text-left text-tesla-muted">
+            <tr className="bg-gradient-to-r from-tesla-panel2 to-tesla-panel3 text-left text-tesla-muted">
               <th className="px-4 py-3 font-medium">Metric</th>
               {results.map((r) => (
                 <th key={r.name} className="px-4 py-3 font-semibold text-tesla-text">
@@ -74,7 +74,7 @@ export default function ComparisonTable({
               return (
                 <tr
                   key={m.key}
-                  className={i % 2 ? "bg-tesla-panel" : "bg-tesla-panel/40"}
+                  className="table-row-zebra transition-colors duration-100 hover:bg-tesla-panel3/60"
                 >
                   <td className="px-4 py-2.5 font-medium text-tesla-muted">
                     {m.label}
@@ -85,9 +85,9 @@ export default function ComparisonTable({
                     return (
                       <td
                         key={r.name}
-                        className={`px-4 py-2.5 tabular-nums ${
+                        className={`px-4 py-2.5 font-mono tabular-nums ${
                           isWinner
-                            ? "bg-tesla-green/20 font-semibold text-emerald-300"
+                            ? "bg-tesla-green/15 font-semibold text-emerald-300"
                             : "text-tesla-text"
                         }`}
                       >
@@ -96,7 +96,7 @@ export default function ComparisonTable({
                     );
                   })}
                   {showBaseline && baseline && (
-                    <td className="px-4 py-2.5 italic tabular-nums text-tesla-muted">
+                    <td className="px-4 py-2.5 font-mono italic tabular-nums text-tesla-muted">
                       {baseVal === undefined
                         ? "—"
                         : m.key === "conversion_rate"
@@ -116,15 +116,15 @@ export default function ComparisonTable({
       </div>
 
       {unhealthy.length > 0 && (
-        <div className="rounded-lg border border-tesla-amber/40 bg-tesla-amber/10 px-4 py-3 text-sm text-amber-300">
-          ⚠️ Fleet-owner payouts below the healthy 65% threshold in:{" "}
+        <div className="rounded-xl border border-tesla-amber/30 bg-tesla-amber/5 px-4 py-3 text-sm text-amber-300">
+          Fleet-owner payouts below the healthy 65% threshold in:{" "}
           <span className="font-semibold">{unhealthy.join(", ")}</span>. These
           scenarios risk owners pulling vehicles from the network (supply churn).
         </div>
       )}
 
       <button className="btn-ghost" onClick={() => downloadCSV(results)}>
-        ⬇ Download Results (CSV)
+        Download Results (CSV)
       </button>
     </div>
   );

@@ -22,3 +22,6 @@ out/
 .DS_Store
 .idea/
 *.swp
+
+# Claude Code
+.claude/
